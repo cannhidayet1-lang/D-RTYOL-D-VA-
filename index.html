@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="DÖRTYOL DİVA">
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="https://ui-avatars.com/api/?name=DD&size=512&background=4f46e5&color=fff">
     <title>DÖRTYOL DİVA | Yerel Kampanya & Fırsat Platformu</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -18,13 +22,28 @@
         .glass { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); }
     </style>
 </head>
-<body class="text-slate-800 pb-20">
+<body class="text-slate-800 pb-24">
+
+    <!-- Ana Ekrana Ekleme Banner'ı -->
+    <div id="pwa-install-banner" class="hidden fixed bottom-4 left-4 right-4 z-50 max-w-2xl mx-auto bg-slate-900 text-white p-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <img id="pwa-banner-icon" src="https://ui-avatars.com/api/?name=DD&size=128&background=4f46e5&color=fff" alt="Logo" class="w-12 h-12 rounded-xl object-cover border border-white/20 shrink-0">
+            <div class="min-w-0">
+                <p class="text-sm font-extrabold truncate">DÖRTYOL DİVA'yı Ana Ekrana Ekle</p>
+                <p class="text-[11px] text-slate-300 truncate">Uygulama gibi tek dokunuşla aç, fırsatları kaçırma.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button onclick="triggerPwaInstall()" class="bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold px-4 py-2 rounded-xl transition">Ekle</button>
+            <button onclick="dismissPwaBanner()" class="text-slate-400 hover:text-white px-2 py-1 text-sm"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
 
     <!-- Üst Menü (Header) -->
     <header class="sticky top-0 z-40 glass border-b border-slate-200 shadow-sm">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2 cursor-pointer" onclick="location.hash=''; showView('home');">
-                <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center text-white font-extrabold text-xl shadow-md">D</div>
+                <img id="header-brand-logo" src="https://ui-avatars.com/api/?name=DD&size=128&background=4f46e5&color=fff" alt="DÖRTYOL DİVA" class="w-10 h-10 rounded-xl object-cover shadow-md">
                 <div>
                     <h1 class="font-extrabold text-lg leading-none tracking-tight text-slate-900">DÖRTYOL <span class="text-indigo-600">DİVA</span></h1>
                     <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Dörtyol'un Fırsat Dünyası</p>
@@ -44,7 +63,7 @@
     </div>
 
     <!-- Bildirim (Toast) -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2 border border-slate-700"></div>
+    <div id="toast" class="fixed bottom-20 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2 border border-slate-700"></div>
 
     <!-- ANA İÇERİK ALANI -->
     <main class="max-w-5xl mx-auto px-4 py-6">
@@ -58,7 +77,7 @@
                         <i class="fa-solid fa-location-dot mr-1"></i> Dörtyol / Hatay
                     </span>
                     <h2 class="text-2xl md:text-4xl font-extrabold leading-tight mb-3">Dörtyol'daki En İyi Kampanya, Kupon ve Ücretsiz Ürünler!</h2>
-                    <p class="text-white/90 text-sm md:text-base mb-5">İşletmelerin sosyal medya hesaplarını takip et, tek kullanımlık şifreni al ve kasada indirimini veya hediyeni hemen kap!</p>
+                    <p class="text-white/90 text-sm md:text-base mb-5">İşletmelerin sosyal medya hesaplarını takip et, ilan başına 1 tek kullanımlık şifreni al ve kasada indirimini veya hediyeni hemen kap!</p>
                     <div id="hero-buttons" class="flex flex-wrap gap-3">
                         <button onclick="openAuthModal('user')" class="bg-white text-indigo-700 font-bold px-6 py-2.5 rounded-xl shadow-lg hover:bg-slate-100 transition text-sm">
                             <i class="fa-solid fa-user mr-1"></i> Halk Giriş / Kayıt
@@ -203,6 +222,7 @@
                     <button onclick="switchAdminTab('campaigns')" class="admin-tab-btn bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">İlanlar / Sponsorluk / İzlenme</button>
                     <button onclick="switchAdminTab('codes')" class="admin-tab-btn bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kullanılan Şifreler</button>
                     <button onclick="switchAdminTab('users')" class="admin-tab-btn bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kayıtlı Halk</button>
+                    <button onclick="switchAdminTab('pwa')" class="admin-tab-btn bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Uygulama Logosu (PWA)</button>
                 </div>
 
                 <!-- Sekme İçerikleri -->
@@ -220,6 +240,21 @@
         <div class="max-w-4xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
             <img id="lightbox-img" src="" alt="İlan Görseli" class="max-h-[82vh] w-auto max-w-full rounded-2xl shadow-2xl object-contain bg-slate-950">
             <p id="lightbox-caption" class="text-white/90 text-sm font-semibold text-center px-3"></p>
+        </div>
+    </div>
+
+    <!-- MODAL: ANA EKRANA EKLEME YÖNERGESİ (iOS / MANUEL) -->
+    <div id="modal-pwa-guide" class="fixed inset-0 z-[60] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative text-center">
+            <button onclick="closeModal('modal-pwa-guide')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <img id="pwa-guide-icon" src="https://ui-avatars.com/api/?name=DD&size=128&background=4f46e5&color=fff" alt="Logo" class="w-16 h-16 rounded-2xl mx-auto mb-3 object-cover shadow-md">
+            <h3 class="text-xl font-extrabold mb-1">Ana Ekrana Uygulama Gibi Ekle</h3>
+            <p class="text-xs text-slate-500 mb-4">Cihazınızda otomatik pencere açılmadıysa aşağıdaki adımla logomuzla ekleyebilirsiniz:</p>
+            <div class="text-left text-xs space-y-2.5 bg-slate-50 p-4 rounded-2xl border mb-4">
+                <p><b>iPhone / iPad (Safari):</b> Alt menüdeki <b>Paylaş</b> <i class="fa-solid fa-arrow-up-from-bracket"></i> simgesine dokun, ardından <b>Ana Ekrana Ekle</b> seçeneğini seç.</p>
+                <p><b>Android (Chrome):</b> Sağ üstteki <b>⋮</b> menüsüne dokun, ardından <b>Ana ekrana ekle</b> veya <b>Uygulamayı yükle</b> de.</p>
+            </div>
+            <button onclick="closeModal('modal-pwa-guide')" class="w-full bg-indigo-600 text-white font-bold py-2.5 rounded-xl text-sm">Anladım</button>
         </div>
     </div>
 
@@ -315,7 +350,7 @@
             
             <div id="join-step-1" class="space-y-4">
                 <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-amber-900 font-medium">
-                    <i class="fa-solid fa-circle-info mr-1"></i> Şifrenizi alabilmek için önce işletmenin bağlantısına tıklayıp <b>takip etmeniz / ulaşmanız</b> zorunludur!
+                    <i class="fa-solid fa-circle-info mr-1"></i> Her ilan için <b>1 tek kullanımlık şifre</b> alabilirsiniz. Önce işletmenin bağlantısına tıklayıp <b>takip etmeniz / ulaşmanız</b> zorunludur!
                 </div>
                 <a id="join-social-btn" href="#" target="_blank" onclick="completeSocialTask()" class="block w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold py-3 rounded-xl shadow-md">
                     <i class="fa-brands fa-instagram mr-1"></i> Görevi Yap ve Şifreyi Al
@@ -323,7 +358,7 @@
             </div>
 
             <div id="join-step-2" class="hidden space-y-4">
-                <p class="text-xs font-bold text-emerald-600"><i class="fa-solid fa-check-circle"></i> Tebrikler! Tek kullanımlık şifreniz hazır:</p>
+                <p id="code-status-note" class="text-xs font-bold text-emerald-600"><i class="fa-solid fa-check-circle"></i> Tebrikler! Tek kullanımlık şifreniz hazır:</p>
                 <div class="bg-slate-900 text-white text-3xl font-extrabold tracking-[0.25em] py-4 rounded-2xl" id="generated-code-display">------</div>
                 <p class="text-[11px] text-slate-500">Bu şifreyi kasada işletmeye gösterin. Dilerseniz bir arkadaşınızla paylaşabilirsiniz (tek kullanımlıktır).</p>
                 <button onclick="shareCodeWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm">
@@ -349,6 +384,7 @@
 
         const IMGBB_API_KEY = "a9e9f8b9afddffedcc6750cb00b86fc7";
         const ADMIN_PHONE = "905518329861";
+        const DEFAULT_LOGO = "https://ui-avatars.com/api/?name=DD&size=512&background=4f46e5&color=fff";
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -361,6 +397,89 @@
         let selectedCampaignForJoin = null;
         let selectedCampaignTitleForBoost = '';
         let generatedCode = '';
+        let deferredInstallPrompt = null;
+        let currentPwaLogo = DEFAULT_LOGO;
+        let manifestBlobUrl = null;
+
+        // PWA Yükleme Olayı
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            showPwaBannerIfEligible();
+        });
+
+        function isStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function showPwaBannerIfEligible() {
+            if (isStandalone()) return;
+            if (localStorage.getItem('diva_pwa_dismissed') === '1') return;
+            document.getElementById('pwa-install-banner').classList.remove('hidden');
+        }
+
+        window.dismissPwaBanner = () => {
+            localStorage.setItem('diva_pwa_dismissed', '1');
+            document.getElementById('pwa-install-banner').classList.add('hidden');
+        };
+
+        window.triggerPwaInstall = async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                if (outcome === 'accepted') {
+                    document.getElementById('pwa-install-banner').classList.add('hidden');
+                    showToast("DÖRTYOL DİVA ana ekranınıza eklendi!");
+                }
+            } else {
+                openModal('modal-pwa-guide');
+            }
+        };
+
+        function applyManifestLogo(logoUrl) {
+            currentPwaLogo = logoUrl || DEFAULT_LOGO;
+            document.getElementById('header-brand-logo').src = currentPwaLogo;
+            document.getElementById('pwa-banner-icon').src = currentPwaLogo;
+            document.getElementById('pwa-guide-icon').src = currentPwaLogo;
+            document.getElementById('apple-touch-icon').href = currentPwaLogo;
+
+            const manifestObj = {
+                name: "DÖRTYOL DİVA",
+                short_name: "Dörtyol Diva",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#0f172a",
+                theme_color: "#4f46e5",
+                icons: [
+                    { src: currentPwaLogo, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                    { src: currentPwaLogo, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                ]
+            };
+
+            if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+            manifestBlobUrl = URL.createObjectURL(blob);
+
+            let link = document.querySelector('link[rel="manifest"]');
+            if (!link) {
+                link = document.createElement('link');
+                link.rel = 'manifest';
+                document.head.appendChild(link);
+            }
+            link.href = manifestBlobUrl;
+        }
+
+        function initPwaLogoListener() {
+            applyManifestLogo(DEFAULT_LOGO);
+            onSnapshot(doc(db, "settings", "pwa"), (snap) => {
+                if (snap.exists() && snap.data().logoUrl) {
+                    applyManifestLogo(snap.data().logoUrl);
+                }
+            });
+            // Giriş yapan her cihaza kısa bir bildirimle ana ekran önerisi
+            setTimeout(() => showPwaBannerIfEligible(), 1200);
+        }
 
         function getBizAvatar(biz, fallbackName) {
             const name = biz?.name || fallbackName || 'IS';
@@ -506,6 +625,7 @@
             closeModal('modal-auth');
             renderNav();
             showToast("Hoş geldiniz, " + currentUser.name);
+            showPwaBannerIfEligible();
 
             if (authMode === 'business') {
                 showView('business');
@@ -683,7 +803,6 @@
                 const safeCaption = `${bizName} — ${safeTitle}`;
                 return `
                 <div class="bg-white rounded-2xl overflow-hidden shadow-sm border ${c.sponsored ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200'} flex flex-col">
-                    <!-- İşletme Profil & İsim Başlığı -->
                     <div class="px-3.5 py-2.5 flex items-center justify-between border-b border-slate-100 bg-slate-50/60">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <img src="${bizAvatar}" alt="${bizName}" onclick="openImageLightbox('${bizAvatar}', '${bizName} Profil Fotoğrafı')" class="w-9 h-9 rounded-full object-cover border border-indigo-100 shrink-0 cursor-pointer hover:opacity-90 transition">
@@ -698,7 +817,6 @@
                         ${c.sponsored ? `<span class="bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0"><i class="fa-solid fa-star mr-0.5"></i>SPONSORLU</span>` : ''}
                     </div>
 
-                    <!-- Tıklanabilir Tam Boyut İlan Görseli -->
                     <div class="relative h-44 bg-slate-100 cursor-pointer group" onclick="openImageLightbox('${c.image}', '${safeCaption}')">
                         <img src="${c.image}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300">
                         <span class="absolute top-2.5 right-2.5 bg-slate-900/70 text-white text-[10px] font-bold px-2 py-1 rounded-lg backdrop-blur-sm opacity-90 group-hover:opacity-100">
@@ -709,7 +827,6 @@
                         </span>
                     </div>
 
-                    <!-- İlan Detayı -->
                     <div class="p-4 flex-1 flex flex-col">
                         <h4 class="font-extrabold text-slate-900 text-base leading-snug mb-1">${c.title}</h4>
                         <p class="text-xs text-slate-500 line-clamp-2 mb-3 flex-1">${c.description}</p>
@@ -759,7 +876,7 @@
             }
         };
 
-        // Halk Kampanyaya Katılma & Şifre Alma
+        // Halk Kampanyaya Katılma & İlan Başına 1 Kod Kuralı
         window.openJoinModal = async (campId) => {
             const c = allCampaigns.find(x => x.id === campId);
             if (!c) return;
@@ -770,6 +887,22 @@
 
             document.getElementById('join-title').textContent = c.title;
             document.getElementById('join-biz-name').textContent = biz.name || c.bizName;
+
+            // Kullanıcı bu ilan için daha önce kod aldı mı kontrol et
+            const claimId = `${campId}_${currentUser.phone}`;
+            const existingClaim = await getDoc(doc(db, "user_claims", claimId));
+
+            if (existingClaim.exists()) {
+                generatedCode = existingClaim.data().code;
+                document.getElementById('generated-code-display').textContent = generatedCode;
+                document.getElementById('code-status-note').innerHTML = `<i class="fa-solid fa-circle-info"></i> Bu ilan için hakkınızı zaten kullandınız. Mevcut şifreniz:`;
+                document.getElementById('join-step-1').classList.add('hidden');
+                document.getElementById('join-step-2').classList.remove('hidden');
+                openModal('modal-join');
+                return;
+            }
+
+            document.getElementById('code-status-note').innerHTML = `<i class="fa-solid fa-check-circle"></i> Tebrikler! Tek kullanımlık şifreniz hazır:`;
             document.getElementById('join-step-1').classList.remove('hidden');
             document.getElementById('join-step-2').classList.add('hidden');
 
@@ -786,24 +919,38 @@
         };
 
         window.completeSocialTask = async () => {
-            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-            let code = "";
-            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-            generatedCode = code;
+            const claimRef = doc(db, "user_claims", `${selectedCampaignForJoin.id}_${currentUser.phone}`);
+            const existing = await getDoc(claimRef);
+            if (existing.exists()) {
+                generatedCode = existing.data().code;
+            } else {
+                const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                let code = "";
+                for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+                generatedCode = code;
 
-            await setDoc(doc(db, "codes", code), {
-                code,
-                campaignId: selectedCampaignForJoin.id,
-                campaignTitle: selectedCampaignForJoin.title,
-                bizPhone: selectedCampaignForJoin.bizPhone,
-                bizName: selectedCampaignForJoin.bizName,
-                userName: currentUser.name,
-                userPhone: currentUser.phone,
-                used: false,
-                createdAt: Date.now()
-            });
+                await setDoc(claimRef, {
+                    campaignId: selectedCampaignForJoin.id,
+                    userPhone: currentUser.phone,
+                    code,
+                    createdAt: Date.now()
+                });
 
-            document.getElementById('generated-code-display').textContent = code;
+                await setDoc(doc(db, "codes", code), {
+                    code,
+                    claimId: claimRef.id,
+                    campaignId: selectedCampaignForJoin.id,
+                    campaignTitle: selectedCampaignForJoin.title,
+                    bizPhone: selectedCampaignForJoin.bizPhone,
+                    bizName: selectedCampaignForJoin.bizName,
+                    userName: currentUser.name,
+                    userPhone: currentUser.phone,
+                    used: false,
+                    createdAt: Date.now()
+                });
+            }
+
+            document.getElementById('generated-code-display').textContent = generatedCode;
             setTimeout(() => {
                 document.getElementById('join-step-1').classList.add('hidden');
                 document.getElementById('join-step-2').classList.remove('hidden');
@@ -890,7 +1037,37 @@
                     html += `<tr class="border-b"><td class="py-2 font-bold">${u.name}</td><td>${u.phone}</td></tr>`;
                 });
                 box.innerHTML = html + `</tbody></table>`;
+            } else if (tab === 'pwa') {
+                box.innerHTML = `
+                    <div class="max-w-md space-y-4">
+                        <div class="flex items-center gap-4">
+                            <img src="${currentPwaLogo}" alt="Mevcut Uygulama Logosu" class="w-20 h-20 rounded-2xl object-cover border shadow">
+                            <div>
+                                <h4 class="font-extrabold text-sm">Ana Ekran Uygulama Logosu</h4>
+                                <p class="text-xs text-slate-500">Kare (512x512 önerilir) bir görsel seçin. Tüm cihazlarda ana ekrana eklemede bu logo görünür.</p>
+                            </div>
+                        </div>
+                        <input type="file" id="admin-pwa-logo-file" accept="image/*" class="w-full text-xs border rounded-xl p-2 bg-slate-50">
+                        <button onclick="adminSavePwaLogo()" id="btn-save-pwa-logo" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">
+                            Logoyu Yükle ve Kaydet
+                        </button>
+                    </div>
+                `;
             }
+        };
+
+        window.adminSavePwaLogo = async () => {
+            const file = document.getElementById('admin-pwa-logo-file').files[0];
+            if (!file) return showToast("Lütfen bir logo görseli seçin.");
+            const btn = document.getElementById('btn-save-pwa-logo');
+            btn.disabled = true; btn.textContent = "Yükleniyor...";
+            const url = await uploadToImgBB(file);
+            btn.disabled = false; btn.textContent = "Logoyu Yükle ve Kaydet";
+            if (!url) return showToast("Logo yüklenemedi.");
+            await setDoc(doc(db, "settings", "pwa"), { logoUrl: url, updatedAt: Date.now() });
+            applyManifestLogo(url);
+            switchAdminTab('pwa');
+            showToast("Uygulama logosu güncellendi!");
         };
 
         window.adminToggleTick = async (phone, status) => {
@@ -921,6 +1098,7 @@
         };
 
         // Başlangıç
+        initPwaLogoListener();
         initVisits();
         renderNav();
         checkHash();
