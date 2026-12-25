@@ -37,7 +37,7 @@
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            <button onclick="triggerPwaInstall()" class="bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold px-4 py-2 rounded-xl transition">Ekle</button>
+            <button onclick="triggerPwaInstall()" class="pwa-install-btn bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold px-4 py-2 rounded-xl transition">Ana Ekrana Ekle</button>
             <button onclick="dismissPwaBanner()" class="text-slate-400 hover:text-white px-2 py-1 text-sm"><i class="fa-solid fa-xmark"></i></button>
         </div>
     </div>
@@ -53,7 +53,12 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap justify-end" id="nav-actions"></div>
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+                <button onclick="triggerPwaInstall()" class="pwa-install-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                    <i class="fa-solid fa-mobile-screen-button"></i> <span class="hidden sm:inline">Ana Ekrana Ekle</span><span class="sm:hidden">Ekle</span>
+                </button>
+                <div class="flex items-center gap-2 flex-wrap justify-end" id="nav-actions"></div>
+            </div>
         </div>
     </header>
 
@@ -83,13 +88,18 @@
                         <i class="fa-solid fa-location-dot mr-1"></i> Dörtyol / Hatay
                     </span>
                     <h2 class="text-2xl md:text-4xl font-extrabold leading-tight mb-3">Dörtyol'daki En İyi Kampanya, Kupon ve Ücretsiz Ürünler!</h2>
-                    <p class="text-white/90 text-sm md:text-base mb-5">İşletmelerin sosyal medya hesaplarını takip et, ilan başına 1 tek kullanımlık şifreni al ve kasada QR/kod ile indirimini kap!</p>
-                    <div id="hero-buttons" class="flex flex-wrap gap-3">
-                        <button onclick="openAuthModal('user')" class="bg-white text-indigo-700 font-bold px-6 py-2.5 rounded-xl shadow-lg hover:bg-slate-100 transition text-sm">
-                            <i class="fa-solid fa-user mr-1"></i> Halk Giriş / Kayıt
-                        </button>
-                        <button onclick="openAuthModal('business')" class="bg-slate-900/80 hover:bg-slate-900 text-white font-bold px-6 py-2.5 rounded-xl border border-white/20 transition text-sm">
-                            <i class="fa-solid fa-store mr-1"></i> İşletme Giriş / Kayıt
+                    <p class="text-white/90 text-sm md:text-base mb-5">İlanlardaki şartları tamamla, ilan başına 1 tek kullanımlık şifreni al ve kasada QR/kod ile indirimini kap!</p>
+                    <div class="flex flex-wrap gap-3">
+                        <div id="hero-buttons" class="flex flex-wrap gap-3">
+                            <button onclick="openAuthModal('user')" class="bg-white text-indigo-700 font-bold px-6 py-2.5 rounded-xl shadow-lg hover:bg-slate-100 transition text-sm">
+                                <i class="fa-solid fa-user mr-1"></i> Halk Giriş / Kayıt
+                            </button>
+                            <button onclick="openAuthModal('business')" class="bg-slate-900/80 hover:bg-slate-900 text-white font-bold px-6 py-2.5 rounded-xl border border-white/20 transition text-sm">
+                                <i class="fa-solid fa-store mr-1"></i> İşletme Giriş / Kayıt
+                            </button>
+                        </div>
+                        <button onclick="triggerPwaInstall()" class="pwa-install-btn bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> Ana Ekrana Ekle
                         </button>
                     </div>
                 </div>
@@ -221,11 +231,17 @@
                         <textarea id="camp-desc" required rows="3" placeholder="Kampanya detaylarını yazın..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Zorunlu Yönlendirme Seçimi</label>
-                        <select id="camp-action-type" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Katılım / Şart Türü</label>
+                        <select id="camp-action-type" onchange="toggleConditionInput()" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                            <option value="none">Koşulsuz (Zorunlu Takip Yok, Direkt Şifre Al)</option>
                             <option value="instagram">Instagram Takip Et (Ayarlardaki Hesap)</option>
                             <option value="whatsapp">WhatsApp İletişime Geç (Telefon)</option>
+                            <option value="condition">Özel Koşul / Şart (Aşağıya Yazın)</option>
                         </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Özel Koşul / Şart Metni (İsteğe Bağlı)</label>
+                        <input type="text" id="camp-condition" placeholder="Örn: 300 TL üzeri alışverişte geçerli veya kasada hikaye paylaş" class="w-full px-3 py-2 border rounded-xl text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Özel Etiket / Happy Hour</label>
@@ -236,7 +252,7 @@
                             <option value="Ücretsiz Hediye">Ücretsiz Hediye</option>
                         </select>
                     </div>
-                    <div class="md:col-span-2">
+                    <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Kampanya Görseli (İsteğe Bağlı)</label>
                         <input type="file" id="camp-image" accept="image/*" class="w-full text-xs border rounded-xl p-1.5 bg-slate-50">
                     </div>
@@ -472,12 +488,11 @@
             <p class="text-xs text-slate-500 mb-4" id="join-biz-name"></p>
 
             <div id="join-step-1" class="space-y-4">
-                <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-amber-900 font-medium">
-                    <i class="fa-solid fa-circle-info mr-1"></i> Her ilan için <b>1 tek kullanımlık şifre</b> alabilirsiniz. Önce işletmenin bağlantısına tıklayıp <b>takip etmeniz / ulaşmanız</b> zorunludur!
-                </div>
-                <a id="join-social-btn" href="#" target="_blank" onclick="completeSocialTask()" class="block w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold py-3 rounded-xl shadow-md">
-                    <i class="fa-brands fa-instagram mr-1"></i> Görevi Yap ve Şifreyi Al
-                </a>
+                <div id="join-condition-box" class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-amber-900 font-medium"></div>
+                <a id="join-social-btn" href="#" target="_blank" onclick="completeSocialTask()" class="hidden w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold py-3 rounded-xl shadow-md"></a>
+                <button id="join-direct-btn" onclick="completeSocialTask()" class="w-full gradient-bg text-white font-bold py-3 rounded-xl shadow-md text-sm">
+                    <i class="fa-solid fa-key mr-1"></i> Şartı Onayla ve Şifremi Al
+                </button>
             </div>
 
             <div id="join-step-2" class="hidden space-y-4">
@@ -513,7 +528,6 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // Global Durum
         let currentUser = JSON.parse(localStorage.getItem('diva_user')) || null;
         let authMode = 'user';
         let selectedCategory = 'all';
@@ -539,7 +553,14 @@
             return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         }
 
+        function syncPwaButtons() {
+            const standalone = isStandalone();
+            document.querySelectorAll('.pwa-install-btn').forEach(btn => btn.classList.toggle('hidden', standalone));
+            if (standalone) document.getElementById('pwa-install-banner').classList.add('hidden');
+        }
+
         function showPwaBannerIfEligible() {
+            syncPwaButtons();
             if (isStandalone() || localStorage.getItem('diva_pwa_dismissed') === '1') return;
             document.getElementById('pwa-install-banner').classList.remove('hidden');
         }
@@ -555,7 +576,7 @@
                 const { outcome } = await deferredInstallPrompt.userChoice;
                 deferredInstallPrompt = null;
                 if (outcome === 'accepted') {
-                    document.getElementById('pwa-install-banner').classList.add('hidden');
+                    syncPwaButtons();
                     showToast("DÖRTYOL DİVA ana ekranınıza eklendi!");
                 }
             } else {
@@ -593,10 +614,27 @@
 
         function initPwaLogoListener() {
             applyManifestLogo(DEFAULT_LOGO);
+            syncPwaButtons();
             onSnapshot(doc(db, "settings", "pwa"), (snap) => {
                 if (snap.exists() && snap.data().logoUrl) applyManifestLogo(snap.data().logoUrl);
             });
             setTimeout(() => showPwaBannerIfEligible(), 1200);
+        }
+
+        window.toggleConditionInput = () => {
+            const type = document.getElementById('camp-action-type').value;
+            const inp = document.getElementById('camp-condition');
+            inp.required = type === 'condition';
+            inp.placeholder = type === 'condition'
+                ? "Zorunlu koşulu yazın (Örn: 300 TL üzeri alışveriş)"
+                : "Ek şart / koşul notu (İsteğe bağlı)";
+        };
+
+        function getConditionBadgeText(c, biz) {
+            if (c.condition && c.condition.trim()) return c.condition.trim();
+            if (c.actionType === 'instagram') return `@${biz?.instagram || 'instagram'} takip şartı`;
+            if (c.actionType === 'whatsapp') return 'WhatsApp iletişim şartı';
+            return 'Koşulsuz katılım';
         }
 
         function initAnnouncementListener() {
@@ -849,6 +887,7 @@
                 stock: parseInt(document.getElementById('camp-stock').value),
                 description: document.getElementById('camp-desc').value.trim(),
                 actionType: document.getElementById('camp-action-type').value,
+                condition: document.getElementById('camp-condition').value.trim(),
                 image: imgUrl,
                 views: 0,
                 sponsored: false,
@@ -856,6 +895,7 @@
                 createdAt: Date.now()
             });
             e.target.reset();
+            toggleConditionInput();
             btn.disabled = false; btn.textContent = "Kampanyayı Yayınla";
             showToast("Kampanyanız başarıyla yayınlandı!");
         };
@@ -864,10 +904,7 @@
         window.toggleQrScanner = async () => {
             const wrap = document.getElementById('qr-reader-wrap');
             const btn = document.getElementById('btn-qr-toggle');
-            if (qrScannerInstance) {
-                await stopQrIfNeeded();
-                return;
-            }
+            if (qrScannerInstance) { await stopQrIfNeeded(); return; }
             wrap.classList.remove('hidden');
             btn.innerHTML = `<i class="fa-solid fa-stop mr-1"></i> Kamerayı Kapat`;
             qrScannerInstance = new Html5Qrcode("qr-reader");
@@ -1048,7 +1085,7 @@
                 if (selectedCategory !== 'all' && (c.category || 'Diğer') !== selectedCategory) return false;
                 if (nh !== 'all' && bizNh !== nh) return false;
                 if (q) {
-                    const hay = `${c.title} ${c.description} ${c.bizName} ${bizNh} ${c.category || ''}`.toLowerCase();
+                    const hay = `${c.title} ${c.description} ${c.condition || ''} ${c.bizName} ${bizNh} ${c.category || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -1069,6 +1106,7 @@
                 const safeTitle = (c.title || '').replace(/'/g, "\\'");
                 const rem = formatRemainingTime(c.expiresAt);
                 const mapQuery = encodeURIComponent(biz.address || `${bizName} Dörtyol Hatay`);
+                const condText = getConditionBadgeText(c, biz);
 
                 return `
                 <div class="bg-white rounded-2xl overflow-hidden shadow-sm border ${activeSp ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200'} flex flex-col">
@@ -1098,10 +1136,11 @@
                     </div>
 
                     <div class="p-4 flex-1 flex flex-col">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <h4 class="font-extrabold text-slate-900 text-base leading-snug">${c.title}</h4>
-                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-base leading-snug mb-1">${c.title}</h4>
                         <p class="text-xs text-slate-500 line-clamp-2 mb-2 flex-1">${c.description}</p>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 mb-2">
+                            <i class="fa-solid fa-list-check text-indigo-600 mr-1"></i>${condText}
+                        </div>
                         <div class="flex items-center justify-between text-[11px] text-slate-500 mb-3">
                             <span>${rem ? `<i class="fa-regular fa-clock mr-1 text-amber-600"></i>${rem}` : 'Süresiz'}</span>
                             <a href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" class="text-indigo-600 font-semibold hover:underline"><i class="fa-solid fa-map-pin mr-0.5"></i>Harita</a>
@@ -1161,7 +1200,7 @@
             new QRCode(box, { text: code, width: 132, height: 132 });
         }
 
-        // Halk Katılım (İlan Başına 1 Kod)
+        // Halk Katılım (Esnek Koşul + İlan Başına 1 Kod)
         window.openJoinModal = async (campId) => {
             const c = allCampaigns.find(x => x.id === campId);
             if (!c) return;
@@ -1190,14 +1229,28 @@
             document.getElementById('join-step-1').classList.remove('hidden');
             document.getElementById('join-step-2').classList.add('hidden');
 
+            const condBox = document.getElementById('join-condition-box');
             const socialBtn = document.getElementById('join-social-btn');
-            if (c.actionType === 'whatsapp') {
+            const directBtn = document.getElementById('join-direct-btn');
+            const extraCond = c.condition ? `<div class="mt-1.5 text-[11px] text-amber-800"><b>Koşul:</b> ${c.condition}</div>` : '';
+
+            if (c.actionType === 'instagram') {
+                const ig = biz.instagram || 'instagram';
+                condBox.innerHTML = `<i class="fa-brands fa-instagram mr-1"></i> Şifrenizi almak için <b>@${ig}</b> hesabını takip edin.${extraCond}`;
+                socialBtn.href = `https://instagram.com/${ig}`;
+                socialBtn.innerHTML = `<i class="fa-brands fa-instagram mr-1"></i> @${ig} Takip Et ve Şifreyi Al`;
+                socialBtn.classList.remove('hidden');
+                directBtn.classList.add('hidden');
+            } else if (c.actionType === 'whatsapp') {
+                condBox.innerHTML = `<i class="fa-brands fa-whatsapp mr-1"></i> Şifrenizi almak için işletmeye WhatsApp'tan ulaşın.${extraCond}`;
                 socialBtn.href = `https://wa.me/90${c.bizPhone.replace(/^0/, '')}?text=${encodeURIComponent('Merhaba, Dörtyol Diva uygulamasındaki "' + c.title + '" kampanyanız için yazıyorum.')}`;
                 socialBtn.innerHTML = `<i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp'tan Ulaş ve Şifreyi Al`;
+                socialBtn.classList.remove('hidden');
+                directBtn.classList.add('hidden');
             } else {
-                const ig = biz.instagram || 'instagram';
-                socialBtn.href = `https://instagram.com/${ig}`;
-                socialBtn.innerHTML = `<i class="fa-brands fa-instagram mr-1"></i> @${ig} Hesabını Takip Et ve Şifreyi Al`;
+                condBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Bu kampanyada zorunlu Instagram takibi yoktur.${extraCond || ' Şifrenizi hemen alabilirsiniz.'}`;
+                socialBtn.classList.add('hidden');
+                directBtn.classList.remove('hidden');
             }
             openModal('modal-join');
         };
@@ -1223,10 +1276,11 @@
             }
             document.getElementById('generated-code-display').textContent = generatedCode;
             renderJoinQr(generatedCode);
+            const delay = selectedCampaignForJoin.actionType === 'none' ? 150 : 800;
             setTimeout(() => {
                 document.getElementById('join-step-1').classList.add('hidden');
                 document.getElementById('join-step-2').classList.remove('hidden');
-            }, 800);
+            }, delay);
         };
 
         window.shareCodeWhatsApp = () => {
