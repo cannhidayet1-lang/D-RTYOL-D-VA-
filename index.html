@@ -212,6 +212,17 @@
 
     </main>
 
+    <!-- MODAL: TAM BOYUT GÖRSEL (LIGHTBOX) -->
+    <div id="modal-image" class="fixed inset-0 z-[60] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('modal-image')">
+        <button onclick="closeModal('modal-image')" class="fixed top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="max-w-4xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="İlan Görseli" class="max-h-[82vh] w-auto max-w-full rounded-2xl shadow-2xl object-contain bg-slate-950">
+            <p id="lightbox-caption" class="text-white/90 text-sm font-semibold text-center px-3"></p>
+        </div>
+    </div>
+
     <!-- MODAL: GİRİŞ / KAYIT -->
     <div id="modal-auth" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
@@ -351,6 +362,11 @@
         let selectedCampaignTitleForBoost = '';
         let generatedCode = '';
 
+        function getBizAvatar(biz, fallbackName) {
+            const name = biz?.name || fallbackName || 'IS';
+            return biz?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=4f46e5&color=fff`;
+        }
+
         // ImgBB Yükleme Fonksiyonu
         async function uploadToImgBB(file) {
             if (!file) return null;
@@ -374,6 +390,13 @@
 
         window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
         window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        // Tam Boyut Görsel Açma
+        window.openImageLightbox = (src, caption = '') => {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption;
+            openModal('modal-image');
+        };
 
         window.showView = (view) => {
             document.getElementById('view-home').classList.add('hidden');
@@ -539,7 +562,7 @@
             if (!currentUser || currentUser.role !== 'business') return;
             document.getElementById('biz-title').textContent = currentUser.name;
             document.getElementById('biz-phone-display').textContent = currentUser.phone + (currentUser.instagram ? ` | @${currentUser.instagram}` : ' | Instagram eklenmemiş');
-            document.getElementById('biz-avatar').src = currentUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=4f46e5&color=fff`;
+            document.getElementById('biz-avatar').src = getBizAvatar(currentUser, currentUser.name);
             document.getElementById('biz-bluetick-icon').classList.toggle('hidden', !currentUser.blueTick);
             renderMyCampaigns();
         }
@@ -583,7 +606,6 @@
             if (data.bizPhone !== currentUser.phone) return showToast("Bu şifre sizin işletmenize ait değil!");
             if (data.used) return showToast("Bu şifre daha önce kullanılmış!");
 
-            // Şifreyi kullanıldı işaretle ve kampanyadan 1 düş
             await updateDoc(codeRef, { used: true, usedAt: Date.now() });
             await updateDoc(doc(db, "campaigns", data.campaignId), { stock: increment(-1) });
             document.getElementById('redeem-code-input').value = '';
@@ -612,7 +634,9 @@
                 allBusinesses[d.id] = d.data();
                 if (currentUser && currentUser.role === 'business' && currentUser.phone === d.id) {
                     currentUser.blueTick = d.data().blueTick;
+                    currentUser.avatar = d.data().avatar || currentUser.avatar;
                     document.getElementById('biz-bluetick-icon').classList.toggle('hidden', !currentUser.blueTick);
+                    document.getElementById('biz-avatar').src = getBizAvatar(currentUser, currentUser.name);
                 }
             });
             renderCampaigns();
@@ -621,7 +645,6 @@
         onSnapshot(collection(db, "campaigns"), (snap) => {
             allCampaigns = [];
             snap.forEach(d => allCampaigns.push({ id: d.id, ...d.data() }));
-            // Önce sponsorlular, sonra mavi tikliler, sonra yeni olanlar
             allCampaigns.sort((a, b) => {
                 if (a.sponsored !== b.sponsored) return b.sponsored ? 1 : -1;
                 const aTick = allBusinesses[a.bizPhone]?.blueTick ? 1 : 0;
@@ -654,20 +677,40 @@
             }
             grid.innerHTML = allCampaigns.map(c => {
                 const biz = allBusinesses[c.bizPhone] || {};
+                const bizName = biz.name || c.bizName || 'İşletme';
+                const bizAvatar = getBizAvatar(biz, bizName);
+                const safeTitle = (c.title || '').replace(/'/g, "\\'");
+                const safeCaption = `${bizName} — ${safeTitle}`;
                 return `
                 <div class="bg-white rounded-2xl overflow-hidden shadow-sm border ${c.sponsored ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200'} flex flex-col">
-                    <div class="relative h-44 bg-slate-100">
-                        <img src="${c.image}" class="w-full h-full object-cover">
-                        ${c.sponsored ? `<span class="absolute top-3 left-3 bg-amber-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow"><i class="fa-solid fa-star mr-1"></i>SPONSORLU</span>` : ''}
+                    <!-- İşletme Profil & İsim Başlığı -->
+                    <div class="px-3.5 py-2.5 flex items-center justify-between border-b border-slate-100 bg-slate-50/60">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${bizAvatar}" alt="${bizName}" onclick="openImageLightbox('${bizAvatar}', '${bizName} Profil Fotoğrafı')" class="w-9 h-9 rounded-full object-cover border border-indigo-100 shrink-0 cursor-pointer hover:opacity-90 transition">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1">
+                                    <span class="text-xs font-extrabold text-slate-900 truncate">${bizName}</span>
+                                    ${biz.blueTick ? `<i class="fa-solid fa-circle-check blue-tick text-xs shrink-0" title="Mavi Tik"></i>` : ''}
+                                </div>
+                                ${biz.instagram ? `<p class="text-[10px] text-slate-500 truncate">@${biz.instagram}</p>` : `<p class="text-[10px] text-slate-400">Dörtyol İşletmesi</p>`}
+                            </div>
+                        </div>
+                        ${c.sponsored ? `<span class="bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0"><i class="fa-solid fa-star mr-0.5"></i>SPONSORLU</span>` : ''}
+                    </div>
+
+                    <!-- Tıklanabilir Tam Boyut İlan Görseli -->
+                    <div class="relative h-44 bg-slate-100 cursor-pointer group" onclick="openImageLightbox('${c.image}', '${safeCaption}')">
+                        <img src="${c.image}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300">
+                        <span class="absolute top-2.5 right-2.5 bg-slate-900/70 text-white text-[10px] font-bold px-2 py-1 rounded-lg backdrop-blur-sm opacity-90 group-hover:opacity-100">
+                            <i class="fa-solid fa-expand mr-1"></i>Tam Boyut
+                        </span>
                         <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] font-bold px-2 py-1 rounded-lg backdrop-blur-sm">
                             <i class="fa-solid fa-eye mr-1"></i>${c.views || 0}
                         </span>
                     </div>
+
+                    <!-- İlan Detayı -->
                     <div class="p-4 flex-1 flex flex-col">
-                        <div class="flex items-center gap-1.5 mb-1">
-                            <span class="text-xs font-bold text-indigo-600">${c.bizName}</span>
-                            ${biz.blueTick ? `<i class="fa-solid fa-circle-check blue-tick text-xs" title="Mavi Tik"></i>` : ''}
-                        </div>
                         <h4 class="font-extrabold text-slate-900 text-base leading-snug mb-1">${c.title}</h4>
                         <p class="text-xs text-slate-500 line-clamp-2 mb-3 flex-1">${c.description}</p>
                         <div class="flex items-center justify-between pt-3 border-t border-slate-100">
@@ -691,12 +734,15 @@
             }
             list.innerHTML = mine.map(c => `
                 <div class="bg-white p-4 rounded-2xl border shadow-sm flex flex-col justify-between gap-3">
-                    <div>
-                        <div class="flex justify-between items-start">
-                            <h4 class="font-bold text-sm">${c.title}</h4>
-                            <span class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-eye"></i> ${c.views || 0}</span>
+                    <div class="flex gap-3">
+                        <img src="${c.image}" onclick="openImageLightbox('${c.image}', '${(c.title||'').replace(/'/g, "\\'")}')" class="w-16 h-16 rounded-xl object-cover shrink-0 cursor-pointer border">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex justify-between items-start gap-2">
+                                <h4 class="font-bold text-sm truncate">${c.title}</h4>
+                                <span class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-lg shrink-0"><i class="fa-solid fa-eye"></i> ${c.views || 0}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Kalan Stok: <b>${c.stock}</b></p>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">Kalan Stok: <b>${c.stock}</b></p>
                     </div>
                     <div class="flex gap-2">
                         <button onclick="openBoostModal('${c.title}')" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2 rounded-xl"><i class="fa-solid fa-rocket mr-1"></i> Öne Çıkar</button>
@@ -720,11 +766,10 @@
             selectedCampaignForJoin = c;
             const biz = allBusinesses[c.bizPhone] || {};
 
-            // Görüntülenme artır
             await updateDoc(doc(db, "campaigns", campId), { views: increment(1) });
 
             document.getElementById('join-title').textContent = c.title;
-            document.getElementById('join-biz-name').textContent = c.bizName;
+            document.getElementById('join-biz-name').textContent = biz.name || c.bizName;
             document.getElementById('join-step-1').classList.remove('hidden');
             document.getElementById('join-step-2').classList.add('hidden');
 
@@ -798,7 +843,7 @@
                 snap.forEach(d => {
                     const b = d.data();
                     html += `<tr class="border-b">
-                        <td class="py-2 font-bold">${b.name}</td>
+                        <td class="py-2 font-bold flex items-center gap-2"><img src="${getBizAvatar(b, b.name)}" class="w-6 h-6 rounded-full object-cover">${b.name}</td>
                         <td>${b.phone}</td>
                         <td>${b.blueTick ? '<span class="text-sky-500 font-bold">VAR</span>' : 'YOK'}</td>
                         <td class="space-x-1">
